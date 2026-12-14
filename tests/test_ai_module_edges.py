@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from app.services.ai import ai_client, gemini_service
+from app.services.ai import gemini_service
 from app.services.ai.ai_client import generate_questions
 from app.services.ai.exam_generator import generate_exam_with_ai
 from app.services.ai.prompt_builder import build_exam_prompt

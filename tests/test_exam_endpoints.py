@@ -162,7 +162,7 @@ async def test_finalize_exam_success(client):
 
     assert response.status_code == 200
     data = response.json()
-    
+
     # بررسی خروجی
     assert data["title"] == "آزمون فیزیک دهم"
     assert len(data["questions"]) == 1

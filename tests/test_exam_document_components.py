@@ -1,18 +1,17 @@
-import pytest
 from app.services.documents.exam_models import ExamHeaderConfig, ExamHeaderStyle, ExamLayoutType, NormalizedQuestion
 from app.services.documents.text_direction import fix_text_bidi, sanitize_ascii, contains_farsi
 from app.services.documents.exam_header import render_exam_header
 from app.services.documents.exam_questions import render_questions_table
-from app.services.documents.pdf_service import ExamPDF, build_exam_pdf, create_exam_pdf, generate_exam_pdf_bytes
+from app.services.documents.pdf_service import ExamPDF, create_exam_pdf, generate_exam_pdf_bytes
 
 
 def test_text_direction_functions():
     assert contains_farsi("سلام") is True
     assert contains_farsi("Hello") is False
-    
+
     assert sanitize_ascii("سلام دنیا Hello") == "Hello"
     assert sanitize_ascii("123 Test") == "123 Test"
-    
+
     fixed = fix_text_bidi("تست ۱۲۳")
     assert isinstance(fixed, str)
 
@@ -20,7 +19,7 @@ def test_text_direction_functions():
 def test_render_exam_header_styles():
     pdf = ExamPDF()
     pdf.add_page()
-    
+
     for style in [ExamHeaderStyle.SCHOOL, ExamHeaderStyle.OFFICIAL]:
         config = ExamHeaderConfig(
             school_name="مدرسه نمونه",
@@ -35,12 +34,12 @@ def test_render_exam_header_styles():
 def test_render_questions_table_branches():
     pdf = ExamPDF()
     pdf.add_page()
-    
+
     config1 = ExamHeaderConfig(
         course_name="ریاضی",
         layout_type=ExamLayoutType.GENERAL,
     )
-    
+
     questions = [
         NormalizedQuestion(
             number=1,
@@ -57,9 +56,9 @@ def test_render_questions_table_branches():
             formula="E = mc^2",
         ),
     ]
-    
+
     render_questions_table(pdf, questions, config1, font_name="Helvetica")
-    
+
     # Check STEM layout branch
     config2 = ExamHeaderConfig(
         course_name="ریاضی",

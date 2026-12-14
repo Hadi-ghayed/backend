@@ -27,7 +27,7 @@ async def test_get_profile(mock_db):
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = LearningProfile(student_id=student_id)
     mock_db.execute.return_value = mock_result
-    
+
     profile = await get_profile(mock_db, student_id)
     assert profile is not None
     assert profile.student_id == student_id
@@ -36,9 +36,9 @@ async def test_get_profile(mock_db):
 async def test_create_profile(mock_db):
     student_id = uuid4()
     data = LearningProfileCreate(learning_style="visual")
-    
+
     profile = await create_profile(mock_db, student_id, data)
-    
+
     assert profile.student_id == student_id
     mock_db.add.assert_called_once()
     mock_db.commit.assert_called_once()
@@ -48,9 +48,9 @@ async def test_create_profile(mock_db):
 async def test_update_profile(mock_db):
     profile = LearningProfile(student_id=uuid4(), learning_style="visual")
     data = LearningProfileUpdate(learning_style="auditory")
-    
+
     updated = await update_profile(mock_db, profile, data)
-    
+
     assert updated.learning_style == "auditory"
     mock_db.commit.assert_called_once()
 
@@ -58,12 +58,12 @@ async def test_update_profile(mock_db):
 async def test_upsert_profile_update_case(mock_db):
     student_id = uuid4()
     data = LearningProfileCreate(learning_style="kinesthetic")
-    
+
     with patch('app.services.learning_profiles.service.get_profile', new_callable=AsyncMock) as mock_get:
         mock_get.return_value = LearningProfile(student_id=student_id, learning_style="visual")
-        
+
         result = await upsert_profile(mock_db, student_id, data)
-        
+
         assert result.learning_style == "kinesthetic"
         mock_db.commit.assert_called_once()
 
@@ -71,12 +71,12 @@ async def test_upsert_profile_update_case(mock_db):
 async def test_upsert_profile_create_case(mock_db):
     student_id = uuid4()
     data = LearningProfileCreate(learning_style="visual")
-    
+
     with patch('app.services.learning_profiles.service.get_profile', new_callable=AsyncMock) as mock_get:
         mock_get.return_value = None
-        
+
         result = await upsert_profile(mock_db, student_id, data)
-        
+
         assert result.student_id == student_id
         mock_db.add.assert_called_once()
 
@@ -84,19 +84,19 @@ async def test_upsert_profile_create_case(mock_db):
 async def test_upsert_profile_collision_case(mock_db):
     student_id = uuid4()
     data = LearningProfileCreate(learning_style="visual")
-    
+
     # اینجا patch می‌کنیم تا create_profile خطا بدهد
     with patch('app.services.learning_profiles.service.create_profile', new_callable=AsyncMock) as mock_create, \
          patch('app.services.learning_profiles.service.get_profile', new_callable=AsyncMock) as mock_get:
-        
-        mock_get.return_value = None 
-        mock_create.side_effect = IntegrityError(None, None, None) 
-        
+
+        mock_get.return_value = None
+        mock_create.side_effect = IntegrityError(None, None, None)
+
         # بعد از خطا (rollback) دوباره فراخوانی می‌شود و این بار پروفایل را برمی‌گرداند
         mock_get.side_effect = [None, LearningProfile(student_id=student_id)]
-        
+
         result = await upsert_profile(mock_db, student_id, data)
-        
+
         assert result.student_id == student_id
         mock_db.rollback.assert_called_once() # حالا باید کار کند!
 

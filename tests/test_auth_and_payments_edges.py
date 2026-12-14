@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import Column, String
 
 from app.models.payment import Payment
-from app.models.user import Subscription, User
+from app.models.user import User
 from app.services.auth import auth_service
 from app.services.payments import payment_service
 

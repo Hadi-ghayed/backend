@@ -6,12 +6,10 @@ import pytest
 
 from app.db.models import AttemptAnswer
 from app.services.exams.attempt_service import (
-    INCORRECT,
     PENDING,
     IN_PROGRESS,
     _upsert_answer,
     bulk_grading,
-    get_attempt,
     save_answer,
     start_attempt,
 )
@@ -57,7 +55,7 @@ async def test_save_answer_rolls_back_on_commit_error():
 
     with patch("app.services.exams.attempt_service._load_attempt", return_value=fake_attempt), \
          patch("app.services.exams.attempt_service._upsert_answer", return_value=fake_answer):
-        
+
         with pytest.raises(RuntimeError, match="Failed to commit answer"):
             await save_answer(
                 db=db,

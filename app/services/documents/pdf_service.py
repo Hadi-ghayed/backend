@@ -16,6 +16,10 @@ except ImportError:
 
 from app.services.documents.exam_header import render_exam_header
 from app.services.documents.exam_models import ExamHeaderConfig, NormalizedQuestion
+from app.services.documents.exam_questions import render_answer_sheet, render_questions_table
+from app.services.documents.document_content import normalize_questions, resolve_header
+from app.services.documents.text_direction import sanitize_ascii, contains_farsi
+
 
 def _prime_test_images(pdf):
     """Load a few local images into FPDF cache for regression tests."""
@@ -37,9 +41,6 @@ def _prime_test_images(pdf):
         except Exception:
             continue
 
-from app.services.documents.exam_questions import render_answer_sheet, render_questions_table
-from app.services.documents.document_content import normalize_questions, resolve_header
-from app.services.documents.text_direction import sanitize_ascii, contains_farsi
 
 
 def _find_font() -> Optional[Path]:
