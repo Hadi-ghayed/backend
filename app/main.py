@@ -48,7 +48,6 @@ def root():
     return {"app": settings.APP_NAME, "version": "1.0.0", "status": "running", "docs": "/docs"}
 
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request, exc):

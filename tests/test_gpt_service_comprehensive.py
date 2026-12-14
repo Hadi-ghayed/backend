@@ -1,5 +1,4 @@
 import pytest
-import json
 from unittest.mock import MagicMock, patch
 
 from app.services.ai.gpt_service import generate_exam, _clean_and_parse_json
@@ -35,24 +34,24 @@ def test_generate_exam_success(mock_norm, mock_prompt, mock_openai, mock_setting
     mock_settings.OPENAI_API_KEY = "test_key"
     mock_settings.OPENAI_BASE_URL = "https://api.test.com"
     mock_settings.OPENAI_MODEL = "gpt-4o"
-    
+
     # تنظیم کلاینت جعلی
     mock_client = MagicMock()
     mock_openai.return_value = mock_client
-    
+
     # تنظیم پاسخ جعلی OpenAI
     mock_response = MagicMock()
     mock_response.choices = [MagicMock(message=MagicMock(content='{"title": "Test Exam", "questions": []}'))]
     mock_client.chat.completions.create.return_value = mock_response
-    
+
     mock_prompt.return_value = "Prompt text"
     mock_norm.return_value = []
 
     # استفاده از امضای صحیح کلاس ExamGenerateRequest
     request = ExamGenerateRequest(grade=10, subject="Math")
-    
+
     result = generate_exam(request)
-    
+
     assert result.title == "Test Exam"
     mock_client.chat.completions.create.assert_called_once()
 
@@ -60,7 +59,7 @@ def test_generate_exam_success(mock_norm, mock_prompt, mock_openai, mock_setting
 def test_generate_exam_config_error(mock_settings):
     mock_settings.OPENAI_API_KEY = "" # تنظیم بدون کلید برای ایجاد خطا
     request = ExamGenerateRequest(grade=10, subject="Math")
-    
+
     with pytest.raises(AIProviderConfigurationError):
         generate_exam(request)
 
@@ -70,13 +69,13 @@ def test_generate_exam_config_error(mock_settings):
 def test_generate_exam_api_exception(mock_prompt, mock_openai, mock_settings):
     mock_settings.OPENAI_API_KEY = "test_key"
     mock_settings.OPENAI_BASE_URL = "https://api.test.com"
-    
+
     # شبیه‌سازی خطا در اتصال
     mock_client = MagicMock()
     mock_openai.return_value = mock_client
     mock_client.chat.completions.create.side_effect = Exception("API Connection Failed")
-    
+
     request = ExamGenerateRequest(grade=10, subject="Math")
-    
+
     with pytest.raises(AIProviderCommunicationError):
         generate_exam(request)

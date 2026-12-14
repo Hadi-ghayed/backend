@@ -7,8 +7,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci_test
+          POSTGRES_PASSWORD: ci_test
+          POSTGRES_DB: ci_test
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U ci_test -d ci_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      DATABASE_URL: sqlite+aiosqlite:///./test.db
+      DATABASE_URL: postgresql+asyncpg://ci_test:ci_test@127.0.0.1:5432/ci_test
       JWT_SECRET: ci-test-secret
 
     steps:
@@ -26,6 +40,9 @@ jobs:
 
       - name: Run Ruff
         run: ruff check .
+
+      - name: Apply database migrations
+        run: python -m alembic upgrade head
 
       - name: Run tests
         run: pytest -q

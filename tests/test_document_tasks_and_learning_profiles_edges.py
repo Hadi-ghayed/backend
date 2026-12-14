@@ -103,7 +103,7 @@ async def test_update_my_profile_success(fake_user, fake_profile):
          patch("app.services.learning_profiles.service.update_profile", new_callable=AsyncMock) as mock_update:
         mock_get.return_value = fake_profile
         mock_update.return_value = fake_profile
-        
+
         result = await update_my_profile(data=update_data, db=mock_db, current_user=fake_user)
         assert result == fake_profile
         mock_get.assert_awaited_once_with(mock_db, fake_user.id)

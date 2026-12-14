@@ -25,7 +25,7 @@ async def test_export_docx_endpoint_success():
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    
+
     cd_header = response.headers["content-disposition"]
     assert "attachment;" in cd_header
     assert "filename*=UTF-8''" in cd_header
